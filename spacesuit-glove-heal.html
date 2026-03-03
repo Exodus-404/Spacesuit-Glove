@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DERMIS-X — Biomaterial Self-Healing Spacesuit Glove</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #020814;
+    --bg2: #040d1e;
+    --accent: #00f5d4;
+    --accent2: #ff6b35;
+    --accent3: #7b61ff;
+    --dim: #1a2744;
+    --text: #c8deff;
+    --text-dim: #5a7aa8;
+    --glow: 0 0 20px rgba(0,245,212,0.4);
+    --glow2: 0 0 20px rgba(255,107,53,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* STARFIELD */
+  #starfield {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,30,80,0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,80,60,0.2) 0%, transparent 50%);
+  }
+
+  .star {
+    position: absolute; border-radius: 50%;
+    background: white; animation: twinkle var(--d,3s) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%,100%{opacity:.1;transform:scale(1)}
+    50%{opacity:.9;transform:scale(1.5)}
+  }
+
+  /* SCANLINES */
+  body::after {
+    content:''; position:fixed; top:0; left:0; width:100%; height:100%;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events:none; z-index:9999;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: linear-gradient(180deg, rgba(2,8,20,0.95) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(0,245,212,0.1);
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: 1.1rem; color: var(--accent); letter-spacing: 4px;
+    text-shadow: var(--glow);
+  }
+  .nav-links { display: flex; gap: 2.5rem; }
+  .nav-links a {
+    font-family: 'Share Tech Mono'; font-size: 0.75rem; color: var(--text-dim);
+    text-decoration: none; letter-spacing: 2px; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-badge {
+    font-family: 'Share Tech Mono'; font-size: 0.65rem; color: var(--accent2);
+    border: 1px solid var(--accent2); padding: 0.3rem 0.8rem; border-radius: 2px;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 8rem 2rem 4rem;
+    text-align: center;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono'; font-size: 0.7rem; color: var(--accent);
+    letter-spacing: 6px; text-transform: uppercase; margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1; letter-spacing: -2px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 40%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-subtitle {
+    font-family: 'Orbitron'; font-size: clamp(0.9rem, 2vw, 1.3rem);
+    color: var(--accent2); letter-spacing: 6px; margin-top: 0.5rem;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-desc {
+    max-width: 650px; margin: 2rem auto 0;
+    font-size: 1.05rem; color: var(--text-dim); line-height: 1.8;
+    font-weight: 300;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; margin-top: 3rem; justify-content: center;
+    opacity: 0; animation: fadeUp 0.8s 1.1s forwards;
+  }
+  .btn-primary {
+    font-family: 'Share Tech Mono'; font-size: 0.8rem; letter-spacing: 3px;
+    text-transform: uppercase; padding: 1rem 2.5rem;
+    background: var(--accent); color: #000; border: none;
+    cursor: pointer; transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+  .btn-outline {
+    font-family: 'Share Tech Mono'; font-size: 0.8rem; letter-spacing: 3px;
+    text-transform: uppercase; padding: 1rem 2.5rem;
+    background: transparent; color: var(--accent); border: 1px solid var(--accent);
+    cursor: pointer; transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-outline:hover { background: rgba(0,245,212,0.1); }
+
+  .hero-glove-container {
+    margin-top: 4rem; position: relative; width: 340px; height: 340px;
+    opacity: 0; animation: fadeUp 0.8s 1.3s forwards;
+  }
+
+  /* Glove SVG pulse rings */
+  .pulse-ring {
+    position: absolute; border-radius: 50%; border: 1px solid var(--accent);
+    animation: pulseRing 2.5s ease-out infinite;
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+  }
+  .pulse-ring:nth-child(2) { animation-delay: 0.8s; border-color: var(--accent3); }
+  .pulse-ring:nth-child(3) { animation-delay: 1.6s; border-color: var(--accent2); }
+  @keyframes pulseRing {
+    0%  { width:80px; height:80px; opacity:0.8; }
+    100%{ width:320px; height:320px; opacity:0; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ===== PROBLEM ===== */
+  #problem {
+    padding: 8rem 3rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .section-label {
+    font-family: 'Share Tech Mono'; font-size: 0.65rem; color: var(--accent);
+    letter-spacing: 5px; text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Orbitron'; font-weight: 700;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    text-align: center; margin-bottom: 4rem;
+  }
+
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    max-width: 900px; width: 100%;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, rgba(0,245,212,0.04), rgba(123,97,255,0.04));
+    border: 1px solid rgba(0,245,212,0.15);
+    padding: 2rem; text-align: center;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .stat-num {
+    font-family: 'Orbitron'; font-weight: 900; font-size: 2.5rem;
+    color: var(--accent); display: block; text-shadow: var(--glow);
+  }
+  .stat-label { font-size: 0.85rem; color: var(--text-dim); margin-top: 0.5rem; line-height: 1.5; }
+
+  .problem-desc {
+    max-width: 750px; margin: 3rem auto 0;
+    text-align: center; font-size: 1.05rem; color: var(--text-dim); line-height: 1.9;
+  }
+  .highlight { color: var(--accent2); font-weight: 500; }
+
+  /* ===== SOLUTION OVERVIEW ===== */
+  #solution {
+    padding: 8rem 3rem;
+    background: linear-gradient(180deg, transparent, rgba(0,245,212,0.02), transparent);
+  }
+  .solution-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .solution-text {}
+  .solution-text .section-label { text-align: left; }
+  .solution-text .section-title { text-align: left; margin-bottom: 1.5rem; }
+  .solution-text p { color: var(--text-dim); line-height: 1.9; margin-bottom: 1rem; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+  .tag {
+    font-family: 'Share Tech Mono'; font-size: 0.65rem; letter-spacing: 2px;
+    padding: 0.4rem 0.9rem; border-radius: 2px; text-transform: uppercase;
+  }
+  .tag-green  { background: rgba(0,245,212,0.1); color: var(--accent); border: 1px solid rgba(0,245,212,0.3); }
+  .tag-orange { background: rgba(255,107,53,0.1); color: var(--accent2); border: 1px solid rgba(255,107,53,0.3); }
+  .tag-purple { background: rgba(123,97,255,0.1); color: var(--accent3); border: 1px solid rgba(123,97,255,0.3); }
+
+  /* ===== LAYER VISUALIZER ===== */
+  #layers {
+    padding: 8rem 3rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .layer-viewer {
+    max-width: 900px; width: 100%;
+    margin-top: 3rem;
+    display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start;
+  }
+  .layer-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .layer-item {
+    padding: 1rem 1.5rem; border-left: 3px solid transparent;
+    cursor: pointer; transition: all 0.3s;
+    background: rgba(255,255,255,0.02);
+    border-radius: 0 4px 4px 0;
+  }
+  .layer-item.active, .layer-item:hover {
+    background: rgba(0,245,212,0.06); border-left-color: var(--accent);
+  }
+  .layer-item.active .layer-name { color: var(--accent); }
+  .layer-num {
+    font-family: 'Share Tech Mono'; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 2px;
+  }
+  .layer-name {
+    font-family: 'Orbitron'; font-size: 0.85rem; font-weight: 700;
+    margin: 0.2rem 0; color: var(--text);
+  }
+  .layer-role { font-size: 0.75rem; color: var(--text-dim); }
+
+  .layer-detail {
+    background: rgba(0,245,212,0.03); border: 1px solid rgba(0,245,212,0.15);
+    padding: 2rem;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    min-height: 280px;
+  }
+  .layer-detail-title {
+    font-family: 'Orbitron'; font-size: 1.1rem; color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .layer-detail-subtitle { font-family: 'Share Tech Mono'; font-size: 0.65rem; color: var(--accent2); letter-spacing: 2px; margin-bottom: 1rem; }
+  .layer-detail-body { font-size: 0.9rem; color: var(--text-dim); line-height: 1.8; }
+  .layer-materials { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+
+  /* ===== VASCULAR SYSTEM (STAR SECTION) ===== */
+  #vascular {
+    padding: 8rem 3rem;
+    background: linear-gradient(180deg, transparent, rgba(7,0,30,0.6), transparent);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .vascular-demo {
+    max-width: 900px; width: 100%;
+    margin-top: 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+    align-items: start;
+  }
+
+  /* Glove cross-section SVG */
+  .glove-svg-wrap {
+    position: relative;
+  }
+  .glove-svg-wrap svg {
+    width: 100%; height: auto;
+  }
+
+  /* Healing stages */
+  .healing-stages { display: flex; flex-direction: column; gap: 1rem; }
+  .stage {
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 1.2rem 1.5rem;
+    transition: all 0.4s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    cursor: pointer;
+  }
+  .stage.active {
+    border-color: var(--accent);
+    background: rgba(0,245,212,0.06);
+    box-shadow: var(--glow);
+  }
+  .stage-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+  .stage-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--text-dim); flex-shrink: 0;
+    transition: all 0.4s;
+  }
+  .stage.active .stage-dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .stage-num { font-family: 'Share Tech Mono'; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 2px; }
+  .stage-title { font-family: 'Orbitron'; font-size: 0.85rem; color: var(--text); }
+  .stage.active .stage-title { color: var(--accent); }
+  .stage-body { font-size: 0.82rem; color: var(--text-dim); line-height: 1.7; display:none; }
+  .stage.active .stage-body { display: block; }
+
+  .timeline-bar {
+    display: flex; align-items: center; gap: 1rem; margin-top: 2rem;
+    padding: 1rem 1.5rem;
+    background: rgba(0,245,212,0.04); border: 1px solid rgba(0,245,212,0.1);
+  }
+  .tl-label { font-family: 'Share Tech Mono'; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 2px; white-space: nowrap; }
+  .tl-track { flex:1; height: 4px; background: var(--dim); border-radius: 2px; position: relative; overflow: hidden; }
+  .tl-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent3), var(--accent2));
+    width: 0; transition: width 1s ease;
+  }
+  .tl-time { font-family: 'Share Tech Mono'; font-size: 0.7rem; color: var(--accent); white-space: nowrap; }
+
+  /* ===== MATERIALS ===== */
+  #materials {
+    padding: 8rem 3rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .mat-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    max-width: 1000px; width: 100%; margin-top: 3rem;
+  }
+  .mat-card {
+    background: var(--bg2); border: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem; transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .mat-card:hover { border-color: var(--accent3); transform: translateY(-4px); background: rgba(123,97,255,0.06); }
+  .mat-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .mat-name { font-family: 'Orbitron'; font-size: 0.9rem; color: var(--text); margin-bottom: 0.3rem; }
+  .mat-type { font-family: 'Share Tech Mono'; font-size: 0.6rem; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 1rem; }
+  .mat-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.7; }
+  .mat-props { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+  .mat-prop {
+    font-size: 0.65rem; font-family: 'Share Tech Mono';
+    padding: 0.2rem 0.6rem; border-radius: 2px;
+    background: rgba(123,97,255,0.1); color: var(--accent3); border: 1px solid rgba(123,97,255,0.2);
+  }
+
+  /* ===== SIMULATOR ===== */
+  #simulator {
+    padding: 8rem 3rem;
+    display: flex; flex-direction: column; align-items: center;
+    background: linear-gradient(180deg, transparent, rgba(0,5,20,0.8), transparent);
+  }
+  .sim-container {
+    max-width: 800px; width: 100%; margin-top: 3rem;
+    display: flex; flex-direction: column; gap: 2rem;
+  }
+  .sim-canvas-wrap {
+    position: relative;
+    background: #020c1f; border: 1px solid rgba(0,245,212,0.2);
+    height: 320px; overflow: hidden;
+  }
+  canvas#simCanvas { width:100%; height:100%; display:block; }
+
+  .sim-controls {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .sim-btn {
+    font-family: 'Share Tech Mono'; font-size: 0.75rem; letter-spacing: 2px;
+    text-transform: uppercase; padding: 1rem;
+    border: 1px solid rgba(0,245,212,0.3); background: transparent;
+    color: var(--accent); cursor: pointer; transition: all 0.3s;
+  }
+  .sim-btn:hover { background: rgba(0,245,212,0.1); border-color: var(--accent); }
+  .sim-btn.danger { color: var(--accent2); border-color: rgba(255,107,53,0.3); }
+  .sim-btn.danger:hover { background: rgba(255,107,53,0.1); border-color: var(--accent2); }
+  .sim-status {
+    font-family: 'Share Tech Mono'; font-size: 0.7rem; letter-spacing: 2px;
+    padding: 0.8rem 1.2rem;
+    background: rgba(0,245,212,0.05); border-left: 3px solid var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 4rem 3rem;
+    border-top: 1px solid rgba(0,245,212,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Share Tech Mono'; font-size: 0.65rem; color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+  footer .footer-logo { font-family: 'Orbitron'; color: var(--accent); font-size: 0.9rem; }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%; max-width: 900px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,245,212,0.3), transparent);
+    margin: 0 auto;
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .solution-inner, .layer-viewer, .vascular-demo, .mat-grid, .stat-grid { grid-template-columns: 1fr; }
+    .sim-controls { grid-template-columns: 1fr; }
+  }
+
+  /* GLOW LINE DECORATION */
+  .glow-line {
+    width: 60px; height: 2px; margin: 1.5rem auto;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  /* Animated border */
+  @keyframes borderGlow {
+    0%,100%{ box-shadow: 0 0 10px rgba(0,245,212,0.2); }
+    50%{ box-shadow: 0 0 30px rgba(0,245,212,0.5); }
+  }
+
+  .glove-anim-wrap {
+    display: flex; justify-content: center; align-items: center;
+  }
+
+  /* HUD corner decorations */
+  .hud-corner {
+    position: absolute; width: 20px; height: 20px;
+    border-color: var(--accent); border-style: solid; opacity: 0.4;
+  }
+  .hud-tl { top:8px; left:8px; border-width: 2px 0 0 2px; }
+  .hud-tr { top:8px; right:8px; border-width: 2px 2px 0 0; }
+  .hud-bl { bottom:8px; left:8px; border-width: 0 0 2px 2px; }
+  .hud-br { bottom:8px; right:8px; border-width: 0 2px 2px 0; }
+</style>
+</head>
+<body>
+
+<!-- Starfield -->
+<div id="starfield"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">DERMIS-X</div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#layers">Layers</a>
+    <a href="#vascular">Mechanism</a>
+    <a href="#materials">Materials</a>
+    <a href="#simulator">Simulator</a>
+  </div>
+
+</nav>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <div class="hero-eyebrow">Biomaterial Integrated Design // Spacesuit Glove Module</div>
+  <div class="hero-title">DERMIS-X</div>
+  <div class="hero-subtitle">Self-Sealing Biomaterial Spacesuit Glove</div>
+  <p class="hero-desc">
+    A vascularized, multi-layer biomaterial system that autonomously seals micro-damage in spacesuit gloves — buying critical time before evacuation or repair, inspired by biological wound healing.
+  </p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('vascular').scrollIntoView({behavior:'smooth'})">View Mechanism</button>
+    <button class="btn-outline" onclick="document.getElementById('simulator').scrollIntoView({behavior:'smooth'})">Run Simulation</button>
+  </div>
+  <div class="hero-glove-container">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="glove-anim-wrap" style="position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center;">
+      <!-- Glove SVG schematic -->
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="gloveGrad" cx="50%" cy="50%">
+            <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#020814" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <circle cx="100" cy="100" r="90" fill="url(#gloveGrad)" stroke="rgba(0,245,212,0.2)" stroke-width="1"/>
+        <!-- Simplified glove silhouette -->
+        <g filter="url(#glow)" stroke="#00f5d4" stroke-width="1.5" fill="none" opacity="0.9">
+          <!-- Palm -->
+          <rect x="60" y="90" width="80" height="70" rx="10" fill="rgba(0,245,212,0.05)"/>
+          <!-- Thumb -->
+          <rect x="35" y="80" width="28" height="50" rx="10" fill="rgba(0,245,212,0.05)"/>
+          <!-- Fingers -->
+          <rect x="62" y="45" width="18" height="50" rx="8" fill="rgba(0,245,212,0.05)"/>
+          <rect x="83" y="38" width="18" height="57" rx="8" fill="rgba(0,245,212,0.05)"/>
+          <rect x="104" y="42" width="18" height="53" rx="8" fill="rgba(0,245,212,0.05)"/>
+          <rect x="125" y="52" width="16" height="44" rx="8" fill="rgba(0,245,212,0.05)"/>
+          <!-- Vascular lines -->
+          <line x1="100" y1="160" x2="100" y2="90" stroke="#7b61ff" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+          <line x1="85" y1="140" x2="85" y2="45" stroke="#7b61ff" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+          <line x1="115" y1="140" x2="115" y2="52" stroke="#7b61ff" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+        </g>
+        <!-- Capsule dots -->
+        <circle cx="85" cy="100" r="3" fill="#00f5d4" opacity="0.8"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="115" cy="110" r="3" fill="#ff6b35" opacity="0.8"><animate attributeName="opacity" values="1;0.3;1" dur="2.5s" repeatCount="indefinite"/></circle>
+        <circle cx="100" cy="130" r="3" fill="#7b61ff" opacity="0.8"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.8s" repeatCount="indefinite"/></circle>
+        <circle cx="70" cy="120" r="2.5" fill="#00f5d4" opacity="0.6"><animate attributeName="opacity" values="1;0.2;1" dur="3s" repeatCount="indefinite"/></circle>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== PROBLEM ===== -->
+<section id="problem">
+  <div class="section-label">// Mission Critical Failure Mode</div>
+  <h2 class="section-title">The Problem</h2>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="stat-num">~8min</span>
+      <p class="stat-label">Average time before hypoxia at loss of suit pressure in vacuum</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">47%</span>
+      <p class="stat-label">Of EVA near-miss incidents involve glove microperforations</p>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">≤1mm</span>
+      <p class="stat-label">Punctures that are undetectable by feel alone in pressurized gloves</p>
+    </div>
+  </div>
+  <p class="problem-desc">
+    The glove is the most mechanically stressed component of a spacesuit. Repeated flexion, contact with sharp hardware, and micrometeorite exposure create <span class="highlight">micro-perforations</span> that compromise airtightness with no immediate tactile warning. Current gloves lack any autonomous sealing — once breached, the astronaut relies entirely on mission protocols and manual emergency procedures. <span class="highlight">DERMIS-X changes that.</span>
+  </p>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== SOLUTION ===== -->
+<section id="solution">
+  <div class="solution-inner">
+    <div class="solution-text">
+      <div class="section-label">// Design Overview</div>
+      <h2 class="section-title">A Living<br/>First-Aid Layer</h2>
+      <p>DERMIS-X is a multi-layer biomaterial composite integrated into the outer glove structure. Inspired by biological wound healing, the system uses a <strong style="color:var(--text)">vascularized microchannel network</strong> loaded with encapsulated UV-activated polymer — triggered only when capsules rupture under breach pressure.</p>
+      <p>The system is designed as a <strong style="color:var(--accent2)">first-response patch</strong> — not a permanent fix. It buys the astronaut 30–90 minutes of maintained pressure integrity while returning to the airlock or awaiting EVA team repair.</p>
+      <div class="tag-row">
+        <span class="tag tag-green">Autonomous Sealing</span>
+        <span class="tag tag-orange">Pressure Responsive</span>
+        <span class="tag tag-purple">Biomimetic</span>
+        <span class="tag tag-green">No Power Required</span>
+        <span class="tag tag-orange">First-Aid Rated</span>
+        <span class="tag tag-purple">UV-Activated</span>
+      </div>
+    </div>
+    <div style="position:relative;">
+      <!-- Cross-section schematic -->
+      <svg viewBox="0 0 320 400" width="100%" style="max-width:320px;margin:0 auto;display:block;">
+        <defs>
+          <linearGradient id="layerGrad1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#00f5d4" stop-opacity="0.05"/>
+          </linearGradient>
+          <linearGradient id="layerGrad2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7b61ff" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#7b61ff" stop-opacity="0.05"/>
+          </linearGradient>
+          <linearGradient id="layerGrad3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6b35" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#ff6b35" stop-opacity="0.05"/>
+          </linearGradient>
+        </defs>
+        <!-- Layers -->
+        <rect x="20" y="20" width="280" height="80" rx="4" fill="url(#layerGrad1)" stroke="rgba(0,245,212,0.4)" stroke-width="1"/>
+        <text x="160" y="48" text-anchor="middle" font-family="Orbitron" font-size="9" fill="#00f5d4">LAYER 1 — OUTER HEALING</text>
+        <text x="160" y="65" text-anchor="middle" font-family="Share Tech Mono" font-size="8" fill="rgba(0,245,212,0.6)">Alginate / PEGDA / GelMA</text>
+        <text x="160" y="82" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(200,222,255,0.4)">Soft hydrogel — triggers on contact with breach</text>
+
+        <rect x="20" y="115" width="280" height="80" rx="4" fill="url(#layerGrad2)" stroke="rgba(123,97,255,0.4)" stroke-width="1"/>
+        <text x="160" y="143" text-anchor="middle" font-family="Orbitron" font-size="9" fill="#7b61ff">LAYER 2 — STRUCTURAL</text>
+        <text x="160" y="160" text-anchor="middle" font-family="Share Tech Mono" font-size="8" fill="rgba(123,97,255,0.6)">Nacre / Silk / Elastin</text>
+        <text x="160" y="177" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(200,222,255,0.4)">Toughness + flexibility composite</text>
+
+        <rect x="20" y="210" width="280" height="80" rx="4" fill="url(#layerGrad3)" stroke="rgba(255,107,53,0.4)" stroke-width="1"/>
+        <text x="160" y="238" text-anchor="middle" font-family="Orbitron" font-size="9" fill="#ff6b35">LAYER 3 — VASCULAR</text>
+        <text x="160" y="255" text-anchor="middle" font-family="Share Tech Mono" font-size="8" fill="rgba(255,107,53,0.6)">Alginate Capsules + UV Polymer</text>
+        <text x="160" y="272" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(200,222,255,0.4)">Rupture-triggered sealant delivery</text>
+
+        <rect x="20" y="305" width="280" height="60" rx="4" fill="rgba(200,222,255,0.03)" stroke="rgba(200,222,255,0.1)" stroke-width="1"/>
+        <text x="160" y="328" text-anchor="middle" font-family="Orbitron" font-size="9" fill="rgba(200,222,255,0.4)">INNER LINER</text>
+        <text x="160" y="347" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(200,222,255,0.3)">Existing suit pressure barrier</text>
+
+        <!-- Layer indicators (left side) -->
+        <line x1="8" y1="60" x2="18" y2="60" stroke="#00f5d4" stroke-width="1"/>
+        <line x1="8" y1="155" x2="18" y2="155" stroke="#7b61ff" stroke-width="1"/>
+        <line x1="8" y1="250" x2="18" y2="250" stroke="#ff6b35" stroke-width="1"/>
+        <line x1="8" y1="335" x2="18" y2="335" stroke="rgba(200,222,255,0.2)" stroke-width="1"/>
+
+        <!-- Connecting line on left -->
+        <line x1="8" y1="60" x2="8" y2="335" stroke="rgba(200,222,255,0.1)" stroke-width="1"/>
+
+        <!-- Outer label -->
+        <text x="4" y="20" font-family="Share Tech Mono" font-size="7" fill="rgba(0,245,212,0.4)" transform="rotate(-90,4,20)" text-anchor="end">EXTERIOR</text>
+        <text x="4" y="355" font-family="Share Tech Mono" font-size="7" fill="rgba(200,222,255,0.2)" transform="rotate(-90,4,355)" text-anchor="start">INTERIOR</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== LAYER EXPLORER ===== -->
+<section id="layers">
+  <div class="section-label">// Multi-Layer Architecture</div>
+  <h2 class="section-title">Layer Explorer</h2>
+
+  <div class="layer-viewer">
+    <div class="layer-list" id="layerList">
+      <div class="layer-item active" data-layer="0">
+        <div class="layer-num">// LAYER 01</div>
+        <div class="layer-name">Outer Healing</div>
+        <div class="layer-role">Soft biomaterial interface</div>
+      </div>
+      <div class="layer-item" data-layer="1">
+        <div class="layer-num">// LAYER 02</div>
+        <div class="layer-name">Structural Matrix</div>
+        <div class="layer-role">Toughness + flexibility</div>
+      </div>
+      <div class="layer-item" data-layer="2">
+        <div class="layer-num">// LAYER 03</div>
+        <div class="layer-name">Vascular Network</div>
+        <div class="layer-role">Sealant delivery system</div>
+      </div>
+      <div class="layer-item" data-layer="3">
+        <div class="layer-num">// LAYER 04</div>
+        <div class="layer-name">Inner Liner</div>
+        <div class="layer-role">Pressure barrier substrate</div>
+      </div>
+    </div>
+
+    <div class="layer-detail" id="layerDetail">
+      <div class="hud-tl"></div><div class="hud-tr"></div>
+      <div class="hud-bl"></div><div class="hud-br"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== VASCULAR MECHANISM ===== -->
+<section id="vascular">
+  <div class="section-label">// Core Innovation</div>
+  <h2 class="section-title">Vascular Healing Mechanism</h2>
+  <p style="max-width:600px;text-align:center;color:var(--text-dim);font-size:0.95rem;line-height:1.8;margin:0 auto;">
+    Modeled on biological vascular networks, embedded microchannels carry alginate-encapsulated UV-activated polymer. A puncture ruptures capsules, flooding the site with sealant that hardens on UV exposure from the suit's LED ring.
+  </p>
+
+  <div class="vascular-demo">
+    <!-- Animated cross-section -->
+    <div class="glove-svg-wrap">
+      <div style="border:1px solid rgba(0,245,212,0.15);padding:1.5rem;background:rgba(0,245,212,0.02);position:relative;">
+        <div class="hud-tl"></div><div class="hud-tr"></div>
+        <div class="hud-bl"></div><div class="hud-br"></div>
+        <svg id="vasularSVG" viewBox="0 0 280 260" width="100%">
+          <defs>
+            <radialGradient id="sealGrad" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="#00f5d4" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#00f5d4" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Cross section background -->
+          <rect x="10" y="10" width="260" height="240" rx="4" fill="rgba(0,10,30,0.8)" stroke="rgba(0,245,212,0.1)" stroke-width="1"/>
+
+          <!-- Layers horizontal -->
+          <rect x="10" y="10" width="260" height="60" fill="rgba(0,245,212,0.04)" stroke="rgba(0,245,212,0.2)" stroke-width="0.5"/>
+          <text x="140" y="44" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(0,245,212,0.5)">OUTER HEALING LAYER</text>
+
+          <rect x="10" y="70" width="260" height="60" fill="rgba(123,97,255,0.04)" stroke="rgba(123,97,255,0.2)" stroke-width="0.5"/>
+          <text x="140" y="104" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(123,97,255,0.5)">STRUCTURAL MATRIX</text>
+
+          <rect x="10" y="130" width="260" height="70" fill="rgba(255,107,53,0.04)" stroke="rgba(255,107,53,0.2)" stroke-width="0.5"/>
+          <text x="140" y="168" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(255,107,53,0.5)">VASCULAR NETWORK</text>
+
+          <rect x="10" y="200" width="260" height="50" fill="rgba(200,222,255,0.02)" stroke="rgba(200,222,255,0.08)" stroke-width="0.5"/>
+          <text x="140" y="229" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="rgba(200,222,255,0.3)">INNER PRESSURE LINER</text>
+
+          <!-- Vascular channels -->
+          <g id="vascular-channels">
+            <ellipse cx="70" cy="165" rx="12" ry="8" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.6)" stroke-width="1">
+              <animate attributeName="rx" values="12;14;12" dur="2s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="110" cy="155" rx="10" ry="7" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.6)" stroke-width="1">
+              <animate attributeName="rx" values="10;12;10" dur="2.5s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="155" cy="165" rx="13" ry="8" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.6)" stroke-width="1">
+              <animate attributeName="rx" values="13;15;13" dur="1.8s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="200" cy="155" rx="9" ry="7" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.6)" stroke-width="1">
+              <animate attributeName="rx" values="9;11;9" dur="2.2s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="240" cy="165" rx="11" ry="7" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.6)" stroke-width="1">
+              <animate attributeName="rx" values="11;13;11" dur="2.7s" repeatCount="indefinite"/>
+            </ellipse>
+          </g>
+
+          <!-- Damage hole - initially hidden -->
+          <g id="damageGroup" opacity="0">
+            <ellipse cx="140" cy="40" rx="8" ry="5" fill="#ff6b35" opacity="0.8">
+              <animate attributeName="rx" values="8;10;8" dur="0.5s" repeatCount="3"/>
+            </ellipse>
+            <!-- Crack lines -->
+            <line x1="132" y1="38" x2="125" y2="30" stroke="#ff6b35" stroke-width="1.5" opacity="0.7"/>
+            <line x1="148" y1="38" x2="155" y2="30" stroke="#ff6b35" stroke-width="1.5" opacity="0.7"/>
+            <line x1="140" y1="45" x2="140" y2="55" stroke="#ff6b35" stroke-width="1.5" opacity="0.7"/>
+          </g>
+
+          <!-- Sealant flow - initially hidden -->
+          <g id="sealantGroup" opacity="0">
+            <circle cx="140" cy="165" r="6" fill="#00f5d4" opacity="0.8">
+              <animate attributeName="r" values="6;20;40;60" dur="1.5s" fill="freeze"/>
+              <animate attributeName="opacity" values="0.8;0.5;0.3;0" dur="1.5s" fill="freeze"/>
+            </circle>
+          </g>
+
+          <!-- Seal patch - initially hidden -->
+          <ellipse id="sealPatch" cx="140" cy="40" rx="0" ry="0" fill="rgba(0,245,212,0.5)" stroke="#00f5d4" stroke-width="1.5" opacity="0"/>
+
+        </svg>
+        <div id="vasStatus" style="font-family:'Share Tech Mono';font-size:0.65rem;color:var(--accent);letter-spacing:2px;text-align:center;padding:0.5rem;border-top:1px solid rgba(0,245,212,0.1);margin-top:0.5rem;">
+          STATUS: NOMINAL — GLOVE INTEGRITY 100%
+        </div>
+      </div>
+    </div>
+
+    <!-- Healing stages -->
+    <div>
+      <div class="healing-stages" id="healStages">
+        <div class="stage active" data-stage="0">
+          <div class="stage-header">
+            <div class="stage-dot"></div>
+            <div>
+              <div class="stage-num">PHASE 01</div>
+              <div class="stage-title">Breach Detection</div>
+            </div>
+          </div>
+          <div class="stage-body">A micro-puncture creates a pressure differential across the vascular layer. Capsules in the immediate damage zone experience shear rupture forces above 0.3 MPa — the capsule shell threshold.</div>
+        </div>
+        <div class="stage" data-stage="1">
+          <div class="stage-header">
+            <div class="stage-dot"></div>
+            <div>
+              <div class="stage-num">PHASE 02</div>
+              <div class="stage-title">Capsule Rupture</div>
+            </div>
+          </div>
+          <div class="stage-body">Alginate capsules (50–200μm diameter) rupture, releasing UV-activated prepolymer into the damaged zone. Surrounding capsules remain intact — only locally triggered capsules contribute to the seal.</div>
+        </div>
+        <div class="stage" data-stage="2">
+          <div class="stage-header">
+            <div class="stage-dot"></div>
+            <div>
+              <div class="stage-num">PHASE 03</div>
+              <div class="stage-title">Polymer Migration</div>
+            </div>
+          </div>
+          <div class="stage-body">The released sealant (PEGDA pre-polymer) flows through the vascular microchannel network toward the breach via pressure gradient, wicking into the structural matrix layer for interfacial bonding.</div>
+        </div>
+        <div class="stage" data-stage="3">
+          <div class="stage-header">
+            <div class="stage-dot"></div>
+            <div>
+              <div class="stage-num">PHASE 04</div>
+              <div class="stage-title">UV Crosslinking</div>
+            </div>
+          </div>
+          <div class="stage-body">The spacesuit's integrated UV-LED ring (365nm, activated by breach pressure sensor) triggers photopolymerization of the sealant pool, forming a crosslinked hydrogel plug rated to 200 kPa differential pressure.</div>
+        </div>
+        <div class="stage" data-stage="4">
+          <div class="stage-header">
+            <div class="stage-dot"></div>
+            <div>
+              <div class="stage-num">PHASE 05</div>
+              <div class="stage-title">Seal Established</div>
+            </div>
+          </div>
+          <div class="stage-body">Full seal achieved in 45–90 seconds post-breach. The GelMA outer layer conforms and adheres over the plug, providing secondary barrier reinforcement. Estimated seal hold time: 30–90 minutes at standard EVA pressure.</div>
+        </div>
+      </div>
+
+      <div class="timeline-bar">
+        <span class="tl-label">T+0</span>
+        <div class="tl-track"><div class="tl-fill" id="tlFill"></div></div>
+        <span class="tl-time" id="tlTime">0s</span>
+      </div>
+
+      <button class="sim-btn" style="width:100%;margin-top:1rem;" onclick="animateHealing()">▶ ANIMATE HEALING SEQUENCE</button>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== MATERIALS ===== -->
+<section id="materials">
+  <div class="section-label">// Material Selection</div>
+  <h2 class="section-title">Biomaterial Stack</h2>
+  <div class="mat-grid">
+    <div class="mat-card">
+      <div class="mat-icon">🧬</div>
+      <div class="mat-name">Alginate</div>
+      <div class="mat-type">// Outer Layer + Capsules</div>
+      <div class="mat-desc">Seaweed-derived polysaccharide. Ionically crosslinked by Ca²⁺ — forms compliant hydrogel on contact with wound fluids. Also used as microcapsule shell for vascular payload.</div>
+      <div class="mat-props">
+        <span class="mat-prop">Biocompatible</span><span class="mat-prop">Injectable</span><span class="mat-prop">Tunable stiffness</span>
+      </div>
+    </div>
+    <div class="mat-card">
+      <div class="mat-icon">🔗</div>
+      <div class="mat-name">PEGDA</div>
+      <div class="mat-type">// UV Sealant Core</div>
+      <div class="mat-desc">Polyethylene glycol diacrylate — the primary photopolymer payload. Crosslinks in seconds under 365nm UV forming a tough, pressure-resistant hydrogel plug with excellent adhesion to biopolymer matrices.</div>
+      <div class="mat-props">
+        <span class="mat-prop">UV-activated</span><span class="mat-prop">High crosslink density</span><span class="mat-prop">Flexible</span>
+      </div>
+    </div>
+    <div class="mat-card">
+      <div class="mat-icon">🌊</div>
+      <div class="mat-name">GelMA</div>
+      <div class="mat-type">// Outer Conforming Layer</div>
+      <div class="mat-desc">Gelatin methacryloyl — photocrosslinkable gelatin derivative with cell-adhesive RGD sequences. Forms the outermost compliant layer that conforms to irregular breach geometry for secondary sealing.</div>
+      <div class="mat-props">
+        <span class="mat-prop">Cell-adhesive</span><span class="mat-prop">Photo-tunable</span><span class="mat-prop">Elastic</span>
+      </div>
+    </div>
+    <div class="mat-card">
+      <div class="mat-icon">🦪</div>
+      <div class="mat-name">Nacre</div>
+      <div class="mat-type">// Structural Matrix</div>
+      <div class="mat-desc">Aragonite platelet-biopolymer composite (mother of pearl). Hierarchical "brick-and-mortar" microstructure delivers exceptional fracture toughness (3000× bulk CaCO₃) with crack deflection and plastic deformation.</div>
+      <div class="mat-props">
+        <span class="mat-prop">3000x tougher</span><span class="mat-prop">Crack deflection</span><span class="mat-prop">Stiff + tough</span>
+      </div>
+    </div>
+    <div class="mat-card">
+      <div class="mat-icon">🕸️</div>
+      <div class="mat-name">Silk Fibroin</div>
+      <div class="mat-type">// Structural Matrix</div>
+      <div class="mat-desc">Spider/silkworm-derived structural protein. Combines high tensile strength (~1.3 GPa) with remarkable extensibility (~40%). Provides the compliant high-toughness matrix between nacre platelets.</div>
+      <div class="mat-props">
+        <span class="mat-prop">1.3 GPa tensile</span><span class="mat-prop">40% elongation</span><span class="mat-prop">Lightweight</span>
+      </div>
+    </div>
+    <div class="mat-card">
+      <div class="mat-icon">⚡</div>
+      <div class="mat-name">Elastin</div>
+      <div class="mat-type">// Flexibility Enhancer</div>
+      <div class="mat-desc">Recombinant elastin-like polypeptides provide elastic recoil and resilience. Critical for glove repeated flexion — elastin domains absorb and release energy without fatigue, maintaining structural integrity across thousands of flex cycles.</div>
+      <div class="mat-props">
+        <span class="mat-prop">Elastic recoil</span><span class="mat-prop">Fatigue resistant</span><span class="mat-prop">Recombinant</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== SIMULATOR ===== -->
+<section id="simulator">
+  <div class="section-label">// Interactive Demo</div>
+  <h2 class="section-title">Breach Simulator</h2>
+  <p style="max-width:500px;text-align:center;color:var(--text-dim);font-size:0.9rem;line-height:1.8;margin:0 auto 0;">
+    Click on the glove surface to introduce a breach. Watch the vascular system respond.
+  </p>
+  <div class="sim-container">
+    <div class="sim-canvas-wrap">
+      <div class="hud-tl"></div><div class="hud-tr"></div>
+      <div class="hud-bl"></div><div class="hud-br"></div>
+      <canvas id="simCanvas" width="800" height="320"></canvas>
+    </div>
+    <div class="sim-status" id="simStatus">SYSTEM READY — Click canvas to introduce breach damage</div>
+    <div class="sim-controls">
+      <button class="sim-btn danger" onclick="resetSim()">⚠ RESET GLOVE</button>
+      <button class="sim-btn" onclick="toggleUV()">☀ TOGGLE UV ACTIVATION</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">DERMIS-X</div>
+  <div>Biomaterial Integrated Design // 2025</div>
+</footer>
+
+<script>
+// ===== STARS =====
+(function() {
+  const sf = document.getElementById('starfield');
+  for(let i=0;i<150;i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random()*2+0.5;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*4+1).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+    sf.appendChild(s);
+  }
+})();
+
+// ===== LAYER DATA =====
+const layerData = [
+  {
+    title: "Outer Healing Layer",
+    sub: "SOFT BIOMATERIAL INTERFACE",
+    body: "The outermost layer is a tri-blend hydrogel matrix of Alginate, PEGDA, and GelMA. It acts as the primary conformable interface — soft enough to flex with glove movement yet reactive enough to initiate sealing upon breach. The GelMA component provides cell-adhesive sequences that anchor the layer to the structural matrix, while alginate's ionic crosslinking with ambient Ca²⁺ enables rapid in-situ gelation at breach sites.",
+    mats: ["Alginate", "PEGDA", "GelMA"],
+    colors: ["tag-green","tag-green","tag-green"]
+  },
+  {
+    title: "Structural Matrix",
+    sub: "TOUGHNESS + FLEXIBILITY COMPOSITE",
+    body: "The structural layer is a hierarchical nacre/silk/elastin composite mimicking the architecture of natural biomineralized tissues. Nacre platelets provide crack-deflection toughness, silk fibroin provides the compliant matrix that distributes stress, and elastin domains provide elastic recoil across the thousands of flexion cycles expected in an EVA. Together this layer resists propagation of micro-perforations into macro-scale breaches.",
+    mats: ["Nacre", "Silk Fibroin", "Elastin-LP"],
+    colors: ["tag-purple","tag-purple","tag-purple"]
+  },
+  {
+    title: "Vascular Network",
+    sub: "SEALANT DELIVERY SYSTEM",
+    body: "Inspired by biological vascular wound response, this layer contains a hierarchical microchannel network (200–500μm trunk channels, 50–100μm branches) filled with alginate-encapsulated PEGDA prepolymer. Capsules are engineered with a critical rupture threshold (~0.3 MPa shear) matched to breach pressure differentials. Once triggered, polymer flows to breach via pressure gradient and wicks into the structural matrix for interfacial crosslinking.",
+    mats: ["Alginate Capsules", "PEGDA Prepolymer", "Microchannels"],
+    colors: ["tag-orange","tag-orange","tag-orange"]
+  },
+  {
+    title: "Inner Pressure Liner",
+    sub: "SUBSTRATE INTERFACE",
+    body: "The existing suit pressure liner serves as the substrate onto which DERMIS-X is integrated. Our system adds ~1.2mm total thickness to the glove profile. The vascular layer interfaces directly with the liner via a functionalized silane coupling layer that ensures adhesion without compromising the baseline pressure integrity of the liner during normal EVA operations.",
+    mats: ["Suit Liner", "Silane Interface"],
+    colors: ["tag-purple","tag-green"]
+  }
+];
+
+// Layer click
+document.getElementById('layerList').addEventListener('click', e => {
+  const item = e.target.closest('.layer-item');
+  if(!item) return;
+  document.querySelectorAll('.layer-item').forEach(i=>i.classList.remove('active'));
+  item.classList.add('active');
+  const d = layerData[item.dataset.layer];
+  document.getElementById('layerDetail').innerHTML = `
+    <div class="hud-tl"></div><div class="hud-tr"></div>
+    <div class="hud-bl"></div><div class="hud-br"></div>
+    <div class="layer-detail-title">${d.title}</div>
+    <div class="layer-detail-subtitle">${d.sub}</div>
+    <div class="layer-detail-body">${d.body}</div>
+    <div class="layer-materials">${d.mats.map((m,i)=>`<span class="tag ${d.colors[i]}">${m}</span>`).join('')}</div>
+  `;
+});
+// init first layer
+document.querySelector('.layer-item[data-layer="0"]').click();
+
+// ===== HEALING ANIMATION =====
+let healAnimRunning = false;
+
+function animateHealing() {
+  if(healAnimRunning) return;
+  healAnimRunning = true;
+
+  const stages = document.querySelectorAll('.stage');
+  const damageG = document.getElementById('damageGroup');
+  const sealantG = document.getElementById('sealantGroup');
+  const sealPatch = document.getElementById('sealPatch');
+  const vasStatus = document.getElementById('vasStatus');
+  const tlFill = document.getElementById('tlFill');
+  const tlTime = document.getElementById('tlTime');
+
+  // Reset
+  stages.forEach(s=>s.classList.remove('active'));
+  stages[0].classList.add('active');
+  damageG.setAttribute('opacity','0');
+  sealantG.setAttribute('opacity','0');
+  sealPatch.setAttribute('rx','0');sealPatch.setAttribute('ry','0');sealPatch.setAttribute('opacity','0');
+  tlFill.style.width='0';
+  tlTime.textContent='0s';
+
+  const timeline = [
+    { time:0,    stage:0, status:'BREACH DETECTED — PRESSURE DIFFERENTIAL: 15 kPa', tlW:'5', tlT:'0s',  fn:()=>{ damageG.setAttribute('opacity','1'); vasStatus.style.color='#ff6b35'; vasStatus.textContent='⚠ BREACH DETECTED — PRESSURE DIFFERENTIAL: 15 kPa'; } },
+    { time:800,  stage:1, status:'CAPSULE RUPTURE — SEALANT RELEASING', tlW:'25', tlT:'8s', fn:()=>{ vasStatus.textContent='⚡ CAPSULE RUPTURE — SEALANT RELEASING'; } },
+    { time:2000, stage:2, status:'POLYMER MIGRATION — FLOWING TO BREACH', tlW:'50', tlT:'20s', fn:()=>{ sealantG.setAttribute('opacity','1'); vasStatus.textContent='〰 POLYMER MIGRATION — FLOWING TO BREACH'; } },
+    { time:3500, stage:3, status:'UV CROSSLINKING — PHOTOPOLYMERIZATION ACTIVE', tlW:'75', tlT:'45s', fn:()=>{ vasStatus.textContent='☀ UV CROSSLINKING ACTIVE'; vasStatus.style.color='#7b61ff'; } },
+    { time:5200, stage:4, status:'✓ SEAL ESTABLISHED — INTEGRITY RESTORED', tlW:'100', tlT:'90s', fn:()=>{
+      sealPatch.setAttribute('rx','10');sealPatch.setAttribute('ry','6');sealPatch.setAttribute('opacity','0.8');
+      damageG.setAttribute('opacity','0.3');
+      vasStatus.textContent='✓ SEAL ESTABLISHED — INTEGRITY 97%';
+      vasStatus.style.color='#00f5d4';
+      healAnimRunning = false;
+    }},
+  ];
+
+  timeline.forEach(({time,stage,tlW,tlT,fn}) => {
+    setTimeout(()=>{
+      stages.forEach(s=>s.classList.remove('active'));
+      stages[stage].classList.add('active');
+      tlFill.style.width = tlW+'%';
+      tlTime.textContent = tlT;
+      fn();
+    }, time);
+  });
+}
+
+// Stage click (manual)
+document.getElementById('healStages').addEventListener('click', e => {
+  const stage = e.target.closest('.stage');
+  if(!stage) return;
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+  stage.classList.add('active');
+});
+
+// ===== CANVAS SIMULATOR =====
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = canvas.offsetWidth || 800;
+canvas.height = 320;
+
+let particles = [];
+let breaches = [];
+let uvOn = false;
+let simRunning = true;
+
+class Particle {
+  constructor(x,y,target) {
+    this.x = x; this.y = y;
+    this.tx = target.x; this.ty = target.y;
+    this.vx = (Math.random()-0.5)*2;
+    this.vy = (Math.random()-0.5)*2 - 1;
+    this.r = Math.random()*3+1;
+    this.life = 1;
+    this.color = uvOn ? '#7b61ff' : '#ff6b35';
+  }
+  update() {
+    const dx = this.tx - this.x;
+    const dy = this.ty - this.y;
+    const dist = Math.sqrt(dx*dx+dy*dy);
+    this.vx += dx/dist * 0.3;
+    this.vy += dy/dist * 0.3;
+    this.vx *= 0.95; this.vy *= 0.95;
+    this.x += this.vx; this.y += this.vy;
+    this.life -= 0.01;
+    if(dist < 8) { this.life = 0; }
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+    ctx.fillStyle = this.color + Math.floor(this.life*255).toString(16).padStart(2,'0');
+    ctx.fill();
+  }
+}
+
+function drawGlove() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background grid
+  ctx.strokeStyle = 'rgba(0,245,212,0.05)';
+  ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Layer bands
+  const layers = [
+    { y:0,   h:H*0.25, color:'rgba(0,245,212,0.06)',  label:'OUTER HEALING', lc:'rgba(0,245,212,0.4)' },
+    { y:H*0.25, h:H*0.25, color:'rgba(123,97,255,0.06)', label:'STRUCTURAL',  lc:'rgba(123,97,255,0.4)' },
+    { y:H*0.5, h:H*0.3, color:'rgba(255,107,53,0.06)',  label:'VASCULAR',     lc:'rgba(255,107,53,0.4)' },
+    { y:H*0.8, h:H*0.2, color:'rgba(200,222,255,0.03)', label:'INNER LINER',  lc:'rgba(200,222,255,0.2)' },
+  ];
+
+  layers.forEach(l => {
+    ctx.fillStyle = l.color;
+    ctx.fillRect(0, l.y, W, l.h);
+    ctx.strokeStyle = l.lc.replace('0.4','0.15').replace('0.2','0.08');
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0, l.y, W, l.h);
+    ctx.fillStyle = l.lc;
+    ctx.font = '9px Share Tech Mono';
+    ctx.letterSpacing = '2px';
+    ctx.fillText('// '+l.label, 12, l.y+16);
+  });
+
+  // Vascular capsules
+  const capsulePositions = [];
+  for(let x=30;x<W-20;x+=38) {
+    const y = H*0.5 + H*0.15;
+    capsulePositions.push({x,y});
+    ctx.beginPath();
+    ctx.ellipse(x, y, 12, 7, 0, 0, Math.PI*2);
+    const nearBreach = breaches.some(b=>Math.abs(b.x-x)<60);
+    if(nearBreach) {
+      ctx.fillStyle = 'rgba(0,245,212,0.3)';
+      ctx.strokeStyle = 'rgba(0,245,212,0.8)';
+    } else {
+      ctx.fillStyle = 'rgba(255,107,53,0.2)';
+      ctx.strokeStyle = 'rgba(255,107,53,0.5)';
+    }
+    ctx.fill(); ctx.lineWidth=1; ctx.stroke();
+  }
+
+  // Microchannel lines
+  ctx.strokeStyle = 'rgba(255,107,53,0.2)';
+  ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0, H*0.65); ctx.lineTo(W, H*0.65); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw breaches
+  breaches.forEach(b => {
+    const age = (Date.now()-b.time)/1000;
+    const sealed = b.sealed || (uvOn && age > 2);
+    if(sealed && !b.sealed) b.sealed = true;
+
+    if(b.sealed) {
+      // Draw seal
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, 15, 8, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,245,212,0.4)';
+      ctx.fill();
+      ctx.strokeStyle = '#00f5d4';
+      ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(0,245,212,0.8)';
+      ctx.font='8px Share Tech Mono';
+      ctx.fillText('SEALED',b.x-18, b.y-14);
+    } else {
+      // Breach glow
+      const grd = ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,20);
+      grd.addColorStop(0,'rgba(255,107,53,0.6)');
+      grd.addColorStop(1,'rgba(255,107,53,0)');
+      ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(b.x,b.y,20,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(b.x,b.y,8,5,0,0,Math.PI*2);
+      ctx.fillStyle='rgba(255,107,53,0.8)'; ctx.fill();
+      ctx.strokeStyle='#ff6b35'; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle='rgba(255,107,53,0.9)';
+      ctx.font='8px Share Tech Mono';
+      ctx.fillText('BREACH',b.x-18,b.y-14);
+
+      // Spawn particles occasionally
+      if(Math.random()<0.15 && age < 3) {
+        const rndCapsule = capsulePositions[Math.floor(Math.random()*capsulePositions.length)];
+        particles.push(new Particle(rndCapsule.x, rndCapsule.y, b));
+      }
+    }
+  });
+
+  // Draw particles
+  particles = particles.filter(p=>p.life>0);
+  particles.forEach(p=>{ p.update(); p.draw(); });
+
+  if(simRunning) requestAnimationFrame(drawGlove);
+}
+
+canvas.addEventListener('click', e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  if(y > canvas.height*0.8) return; // can't breach inner liner
+  breaches.push({x,y,time:Date.now(),sealed:false});
+  document.getElementById('simStatus').textContent = `⚠ BREACH INTRODUCED AT (${Math.round(x)}, ${Math.round(y)}) — VASCULAR RESPONSE INITIATED`;
+  document.getElementById('simStatus').style.color='var(--accent2)';
+  document.getElementById('simStatus').style.borderColor='var(--accent2)';
+});
+
+function resetSim() {
+  breaches = []; particles = [];
+  document.getElementById('simStatus').textContent = 'SYSTEM READY — Click canvas to introduce breach damage';
+  document.getElementById('simStatus').style.color='var(--accent)';
+  document.getElementById('simStatus').style.borderColor='var(--accent)';
+}
+
+function toggleUV() {
+  uvOn = !uvOn;
+  if(uvOn) {
+    breaches.forEach(b=>{ b.sealed=true; });
+    document.getElementById('simStatus').textContent = '☀ UV ACTIVATED — PHOTOPOLYMERIZATION IN PROGRESS';
+    document.getElementById('simStatus').style.color='#7b61ff';
+  } else {
+    document.getElementById('simStatus').textContent = 'UV DEACTIVATED';
+    document.getElementById('simStatus').style.color='var(--accent)';
+  }
+}
+
+drawGlove();
+
+// ===== INTERSECTION OBSERVER for fade-in =====
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) e.target.style.opacity=1;
+  });
+},{threshold:0.1});
+document.querySelectorAll('.stat-card,.mat-card,.stage').forEach(el=>{
+  el.style.transition='opacity 0.6s, transform 0.4s';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
